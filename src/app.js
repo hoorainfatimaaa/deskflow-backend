@@ -11,8 +11,9 @@ app.use(requestLogger);
 app.use(express.json({ limit: '1mb' }));
 
 app.use('/health', healthRoutes);
+const apiRoutes = require('./routes');
 
-// /api/v1 routes get mounted here in the next steps
+app.use('/api/v1', apiRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
