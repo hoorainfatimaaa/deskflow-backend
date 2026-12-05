@@ -1,0 +1,23 @@
+const http = require('http');
+const app = require('./app');
+const env = require('./config/env');
+const logger = require('./utils/logger');
+const { connectMongo } = require('./config/db');
+const { connectRedis } = require('./config/redis');
+const { connectProducer } = require('./config/kafka');
+
+async function main() {
+  await connectMongo();
+  await connectRedis();
+  await connectProducer();
+
+  const server = http.createServer(app);
+  server.listen(env.port, () => {
+    logger.info(`DeskFlow API listening on port ${env.port}`);
+  });
+}
+
+main().catch((err) => {
+  logger.error({ err }, 'failed to start');
+  process.exit(1);
+});
