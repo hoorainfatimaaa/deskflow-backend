@@ -1,19 +1,23 @@
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
+const { runWithTenant } = require('../utils/tenantContext');
 
 function authenticate(req, res, next) {
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');
   if (scheme !== 'Bearer' || !token) throw AppError.unauthorized('Missing bearer token');
 
+  let payload;
   try {
-    const payload = jwt.verify(token, env.jwtAccessSecret);
-    req.auth = { userId: payload.sub, tenantId: payload.tenantId, role: payload.role };
-    next();
+    payload = jwt.verify(token, env.jwtAccessSecret);
   } catch {
     throw AppError.unauthorized('Invalid or expired access token');
   }
+  if (!payload.tenantId) throw AppError.unauthorized('Token has no tenant');
+
+  req.auth = { userId: payload.sub, tenantId: payload.tenantId, role: payload.role };
+  runWithTenant(payload.tenantId, () => next());
 }
 
 const requireRole = (...roles) => (req, res, next) => {

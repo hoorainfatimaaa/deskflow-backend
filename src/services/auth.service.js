@@ -46,7 +46,7 @@ function verifyRefresh(token) {
 }
 
 async function register({ companyName, name, email, password }) {
-  if (await User.exists({ email })) throw AppError.conflict('Email already registered');
+  if (await User.exists({ email }).setOptions({ skipTenant: true })) throw AppError.conflict('Email already registered');
 
   let slug = slugify(companyName);
   if (await Tenant.exists({ slug })) slug = `${slug}-${randomUUID().slice(0, 6)}`;
@@ -70,7 +70,7 @@ async function register({ companyName, name, email, password }) {
 }
 
 async function login({ email, password }) {
-  const user = await User.findOne({ email }).select('+passwordHash');
+  const user = await User.findOne({ email }).select('+passwordHash').setOptions({ skipTenant: true });
   const ok = user && user.isActive && (await bcrypt.compare(password, user.passwordHash));
   if (!ok) throw AppError.unauthorized('Invalid email or password');
   return buildSession(user);
@@ -94,7 +94,7 @@ async function refresh(refreshToken) {
     throw AppError.unauthorized('Refresh token reuse detected, please log in again');
   }
 
-  const user = await User.findById(payload.sub);
+  const user = await User.findById(payload.sub).setOptions({ skipTenant: true });
   if (!user || !user.isActive) throw AppError.unauthorized('User no longer active');
   return buildSession(user);
 }

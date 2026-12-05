@@ -5,4 +5,11 @@ function validateBody(schema) {
   };
 }
 
-module.exports = { validateBody };
+function validateQuery(schema) {
+  return (req, res, next) => {
+    req.validatedQuery = schema.parse(req.query);
+    next();
+  };
+}
+
+module.exports = { validateBody, validateQuery };
