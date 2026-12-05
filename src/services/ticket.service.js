@@ -2,6 +2,7 @@ const Ticket = require('../models/Ticket');
 const Counter = require('../models/Counter');
 const Comment = require('../models/Comment');
 const User = require('../models/User');
+const cache = require('./cache.service');
 const AppError = require('../utils/AppError');
 const { pageMeta } = require('../validators/common');
 
@@ -52,7 +53,9 @@ async function create(auth, data) {
     assignee: data.assigneeId ?? null,
     createdBy: auth.userId,
   });
-  return ticket.populate(POPULATE);
+  const populated = await ticket.populate(POPULATE);
+await cache.invalidateTenant(auth.tenantId);
+return populated;
 }
 
 async function list(auth, q) {
@@ -88,7 +91,9 @@ async function update(auth, id, data) {
     ticket.assignee = data.assigneeId;
   }
   await ticket.save();
-  return ticket.populate(POPULATE);
+  const populated = await ticket.populate(POPULATE);
+await cache.invalidateTenant(auth.tenantId);
+return populated;
 }
 
 async function changeStatus(auth, id, status) {
@@ -106,6 +111,7 @@ async function changeStatus(auth, id, status) {
     { new: true }
   ).populate(POPULATE);
   if (!updated) throw AppError.conflict('Ticket was changed by someone else, please retry');
+  await cache.invalidateTenant(auth.tenantId);
   return updated;
 }
 
@@ -113,6 +119,7 @@ async function remove(auth, id) {
   const ticket = await findTicketOrThrow(auth, id);
   await Ticket.deleteOne({ _id: ticket._id });
   await Comment.deleteMany({ ticketId: ticket._id });
+  await cache.invalidateTenant(auth.tenantId);
 }
 
 module.exports = { create, list, getById, update, changeStatus, remove, findTicketOrThrow };

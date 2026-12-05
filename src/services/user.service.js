@@ -1,12 +1,15 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const cache = require('./cache.service');
 const RefreshToken = require('../models/RefreshToken');
 const AppError = require('../utils/AppError');
 const { pageMeta } = require('../validators/common');
 
 async function create({ name, email, password, role }) {
   const passwordHash = await bcrypt.hash(password, 10);
-  return User.create({ name, email, passwordHash, role }); // tenantId added by the plugin
+  const user = await User.create({ name, email, passwordHash, role });
+  await cache.invalidateTenant();
+  return user;
 }
 
 async function list({ page, limit, role, isActive }) {
@@ -38,6 +41,7 @@ async function update(auth, id, data) {
   if (data.isActive === false) {
     await RefreshToken.updateMany({ userId: user._id, revokedAt: null }, { revokedAt: new Date() });
   }
+  await cache.invalidateTenant();
   return user;
 }
 
