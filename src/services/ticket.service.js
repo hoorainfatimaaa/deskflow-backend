@@ -1,4 +1,5 @@
 const Ticket = require('../models/Ticket');
+const events = require('./event.service');
 const Counter = require('../models/Counter');
 const Comment = require('../models/Comment');
 const User = require('../models/User');
@@ -57,6 +58,7 @@ async function create(auth, data) {
   const populated = await ticket.populate(POPULATE);
 await cache.invalidateTenant(auth.tenantId);
 realtime.ticketCreated(populated);
+events.ticketCreated(populated);
 return populated;
 }
 
@@ -116,6 +118,7 @@ async function changeStatus(auth, id, status) {
   if (!updated) throw AppError.conflict('Ticket was changed by someone else, please retry');
   await cache.invalidateTenant(auth.tenantId);
   realtime.ticketUpdated(updated);
+  events.statusChanged(updated, from, status, auth.userId);
   return updated;
 }
 

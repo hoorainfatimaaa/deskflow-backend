@@ -5,12 +5,12 @@ const logger = require('./utils/logger');
 const { initSocket } = require('./sockets');
 const { connectMongo } = require('./config/db');
 const { connectRedis } = require('./config/redis');
-const { connectProducer } = require('./config/kafka');
-
+const { connectProducer, startKafkaProbe } = require('./config/kafka');
 async function main() {
   await connectMongo();
   await connectRedis();
   await connectProducer();
+  startKafkaProbe();
 
   const server = http.createServer(app);
   initSocket(server);

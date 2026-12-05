@@ -2,6 +2,7 @@ const Comment = require('../models/Comment');
 const AppError = require('../utils/AppError');
 const ticketService = require('./ticket.service');
 const realtime = require('./realtime.service');
+const events = require('./event.service');
 const { pageMeta } = require('../validators/common');
 
 const POPULATE = { path: 'authorId', select: 'name email role' };
