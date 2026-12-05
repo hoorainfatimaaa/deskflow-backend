@@ -3,6 +3,7 @@ const Counter = require('../models/Counter');
 const Comment = require('../models/Comment');
 const User = require('../models/User');
 const cache = require('./cache.service');
+const realtime = require('./realtime.service');
 const AppError = require('../utils/AppError');
 const { pageMeta } = require('../validators/common');
 
@@ -55,6 +56,7 @@ async function create(auth, data) {
   });
   const populated = await ticket.populate(POPULATE);
 await cache.invalidateTenant(auth.tenantId);
+realtime.ticketCreated(populated);
 return populated;
 }
 
@@ -93,6 +95,7 @@ async function update(auth, id, data) {
   await ticket.save();
   const populated = await ticket.populate(POPULATE);
 await cache.invalidateTenant(auth.tenantId);
+realtime.ticketUpdated(populated);
 return populated;
 }
 
@@ -112,6 +115,7 @@ async function changeStatus(auth, id, status) {
   ).populate(POPULATE);
   if (!updated) throw AppError.conflict('Ticket was changed by someone else, please retry');
   await cache.invalidateTenant(auth.tenantId);
+  realtime.ticketUpdated(updated);
   return updated;
 }
 

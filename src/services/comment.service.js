@@ -1,6 +1,7 @@
 const Comment = require('../models/Comment');
 const AppError = require('../utils/AppError');
 const ticketService = require('./ticket.service');
+const realtime = require('./realtime.service');
 const { pageMeta } = require('../validators/common');
 
 const POPULATE = { path: 'authorId', select: 'name email role' };
@@ -10,7 +11,9 @@ async function add(auth, ticketId, { body }) {
   if (ticket.status === 'closed') throw AppError.conflict('Cannot comment on a closed ticket');
 
   const comment = await Comment.create({ ticketId: ticket._id, authorId: auth.userId, body });
-  return comment.populate(POPULATE);
+  const populated = await comment.populate(POPULATE);
+  realtime.commentAdded(ticket, populated);
+  return populated;
 }
 
 async function list(auth, ticketId, { page, limit }) {

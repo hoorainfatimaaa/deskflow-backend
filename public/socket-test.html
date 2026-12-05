@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>DeskFlow socket tester</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 20px; max-width: 900px; }
+    textarea, input { width: 100%; box-sizing: border-box; }
+    button { margin: 4px 4px 4px 0; }
+    #log { background: #111; color: #0f0; padding: 10px; height: 320px; overflow: auto;
+           font: 12px monospace; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h2>DeskFlow socket tester</h2>
+  <p>Paste an access token (from login), then press Connect.</p>
+  <textarea id="token" rows="3" placeholder="access token"></textarea>
+  <div>
+    <button id="connect">Connect</button>
+    <button id="drop">Drop connection</button>
+    <button id="reconnect">Reconnect</button>
+    <b id="status">disconnected</b>
+  </div>
+  <div>
+    <input id="ticketId" placeholder="ticket id" style="width:60%">
+    <button id="join">Join ticket room</button>
+    <button id="typing">Send typing</button>
+  </div>
+  <h4>Online agents</h4>
+  <div id="agents">-</div>
+  <h4>Log</h4>
+  <div id="log"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const joined = new Set();
+    let socket;
+
+    function log(msg, data) {
+      const line = `[${new Date().toLocaleTimeString()}] ${msg}` +
+        (data !== undefined ? ' ' + JSON.stringify(data) : '');
+      $('log').textContent += line + '\n';
+      $('log').scrollTop = $('log').scrollHeight;
+    }
+
+    function renderAgents(list) {
+      $('agents').textContent = list.length ? list.map((a) => `${a.name} (${a.role})`).join(', ') : 'nobody';
+    }
+
+    // Runs on EVERY connect, including automatic reconnects after a drop or server restart
+    function syncSnapshot() {
+      socket.emit('snapshot', { ticketIds: [...joined] }, (res) => {
+        log('SNAPSHOT ack', {
+          ok: res.ok,
+          tickets: res.tickets?.length,
+          rejoined: res.rejoined,
+          onlineAgents: res.onlineAgents,
+          error: res.error,
+        });
+        if (res.ok) renderAgents(res.onlineAgents);
+      });
+    }
+
+    $('connect').onclick = () => {
+      if (socket) socket.disconnect();
+      // auth is a function, so a fresh token is read on every (re)connect
+      socket = io({ auth: (cb) => cb({ token: $('token').value.trim() }) });
+
+      socket.on('connect', () => {
+        $('status').textContent = 'connected ' + socket.id;
+        log('connected');
+        syncSnapshot();
+      });
+      socket.on('disconnect', (reason) => {
+        $('status').textContent = 'disconnected';
+        log('disconnected', reason);
+      });
+      socket.on('connect_error', (e) => log('connect_error', e.message));
+      socket.on('presence:update', (d) => { renderAgents(d.agents); log('presence:update', d); });
+      ['ticket:created', 'ticket:updated', 'comment:added', 'ticket:typing']
+        .forEach((ev) => socket.on(ev, (d) => log(ev, d)));
+    };
+
+    $('drop').onclick = () => socket && socket.disconnect();
+    $('reconnect').onclick = () => socket && socket.connect();
+
+    $('join').onclick = () => {
+      const ticketId = $('ticketId').value.trim();
+      socket.emit('ticket:join', { ticketId }, (res) => {
+        log('ticket:join ack', res);
+        if (res.ok) joined.add(ticketId);
+      });
+    };
+
+    $('typing').onclick = () => {
+      const ticketId = $('ticketId').value.trim();
+      socket.emit('ticket:typing', { ticketId, isTyping: true });
+      setTimeout(() => socket.emit('ticket:typing', { ticketId, isTyping: false }), 2000);
+    };
+  </script>
+</body>
+</html>
