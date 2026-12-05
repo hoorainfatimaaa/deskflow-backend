@@ -1,0 +1,44 @@
+{
+  "name": "deskflow-backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/server.js",
+  "scripts": {
+  "start": "node src/server.js",
+  "dev": "nodemon src/server.js",
+  "notify": "node src/consumers/notification-service.js",
+  "audit": "node src/consumers/audit-service.js",
+  "seed": "node scripts/seed.js",
+  "test:tenant": "node scripts/tenantTest.js"
+},
+"engines": { "node": ">=22" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hoorainfatimaaa/deskflow-backend.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/hoorainfatimaaa/deskflow-backend/issues"
+  },
+  "homepage": "https://github.com/hoorainfatimaaa/deskflow-backend#readme",
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "jsonwebtoken": "9.0.3",
+    "kafkajs": "2.2.4",
+    "mongoose": "9.13.2",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "redis": "6.4.0",
+    "socket.io": "4.8.4",
+    "uuid": "14.0.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "3.1.14"
+  }
+}
