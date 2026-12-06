@@ -17,6 +17,7 @@ const updateTicketSchema = z
     description: z.string().trim().min(1).max(5000).optional(),
     priority: priorityEnum.optional(),
     assigneeId: objectId.nullable().optional(),
+    status: statusEnum.optional(),
   })
   .refine((o) => Object.keys(o).length > 0, 'Provide at least one field');
 
@@ -27,6 +28,7 @@ const listTicketsQuery = z.object({
   status: statusEnum.optional(),
   priority: priorityEnum.optional(),
   assignee: objectId.optional(),
+  search: z.string().trim().min(1).max(100).optional(),
 });
 
 const createCommentSchema = z.object({

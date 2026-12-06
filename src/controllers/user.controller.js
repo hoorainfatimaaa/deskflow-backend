@@ -16,3 +16,6 @@ exports.remove = async (req, res) => {
   await userService.deactivate(req.auth, req.params.id);
   res.status(204).send();
 };
+exports.updateRole = async (req, res) => {
+  res.json({ user: await userService.update(req.auth, req.params.id, { role: req.body.role }) });
+};

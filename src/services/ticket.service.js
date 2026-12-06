@@ -67,6 +67,10 @@ async function list(auth, q) {
   if (q.status) filter.status = q.status;
   if (q.priority) filter.priority = q.priority;
   if (q.assignee) filter.assignee = q.assignee;
+  if (q.search) {
+    const rx = new RegExp(q.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    filter.$or = [{ title: rx }, { description: rx }];
+  }
 
   const [data, total] = await Promise.all([
     Ticket.find(filter)
@@ -84,7 +88,15 @@ async function getById(auth, id) {
   return ticket.populate(POPULATE);
 }
 
-async function update(auth, id, data) {
+async function update(auth, id, input) {
+  const { status, ...data } = input;
+
+  // A status in the body uses the same workflow rules (409 on invalid transition)
+  if (status !== undefined) {
+    const changed = await changeStatus(auth, id, status);
+    if (Object.keys(data).length === 0) return changed;
+  }
+
   const ticket = await findTicketOrThrow(auth, id);
 
   if (data.title !== undefined) ticket.title = data.title;
@@ -96,9 +108,9 @@ async function update(auth, id, data) {
   }
   await ticket.save();
   const populated = await ticket.populate(POPULATE);
-await cache.invalidateTenant(auth.tenantId);
-realtime.ticketUpdated(populated);
-return populated;
+  await cache.invalidateTenant(auth.tenantId);
+  realtime.ticketUpdated(populated);
+  return populated;
 }
 
 async function changeStatus(auth, id, status) {

@@ -2,7 +2,7 @@ const { z } = require('zod');
 const { pagination } = require('./common');
 
 const roleEnum = z.enum(['admin', 'agent', 'customer']);
-
+const updateRoleSchema = z.object({ role: roleEnum });
 const createUserSchema = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.string().trim().toLowerCase().email(),
@@ -28,4 +28,4 @@ const listUsersQuery = z.object({
   isActive: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
 });
 
-module.exports = { createUserSchema, updateUserSchema, updateTenantSchema, listUsersQuery };
+module.exports = { createUserSchema, updateUserSchema, updateTenantSchema, listUsersQuery ,updateRoleSchema};
