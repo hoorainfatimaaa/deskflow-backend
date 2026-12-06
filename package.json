@@ -9,7 +9,10 @@
   "notify": "node src/consumers/notification-service.js",
   "audit": "node src/consumers/audit-service.js",
   "seed": "node scripts/seed.js",
-  "test:tenant": "node scripts/tenantTest.js"
+  "test:tenant": "node scripts/tenantTest.js",
+  "start:all": "node scripts/startAll.js",
+  "resend": "node scripts/resendEvent.js",
+  "postman": "node scripts/generatePostman.js"
 },
 "engines": { "node": ">=22" },
   "repository": {
@@ -41,4 +44,5 @@
   "devDependencies": {
     "nodemon": "3.1.14"
   }
+  
 }
