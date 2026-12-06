@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/tickets?status=open&priority=high&page=1&limit=2"
+method: GET
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{agentToken}}
+queryParams:
+  status: open
+  priority: high
+  page: "1"
+  limit: "2"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 6000

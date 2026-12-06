@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "cust1@acme.com",
+      "password": "Password123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const r = pm.response.json();
+      pm.collectionVariables.set('cust1Token', r.accessToken);
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 4000

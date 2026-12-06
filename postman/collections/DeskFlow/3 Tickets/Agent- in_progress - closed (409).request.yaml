@@ -1,0 +1,18 @@
+$kind: http-request
+name: "Agent: in_progress -> closed (409)"
+url: "{{baseUrl}}/api/v1/tickets/{{ticketId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{agentToken}}
+body:
+  type: json
+  content: |-
+    {
+      "status": "closed"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 409', () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 9000

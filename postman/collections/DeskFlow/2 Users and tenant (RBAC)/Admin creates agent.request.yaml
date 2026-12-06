@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/users"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: json
+  content: |-
+    {
+      "name": "New Agent",
+      "email": "agent1796545826301@acme.com",
+      "password": "Password123",
+      "role": "agent"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 3000

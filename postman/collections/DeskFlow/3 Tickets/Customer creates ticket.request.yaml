@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/tickets"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{cust1Token}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Postman demo ticket",
+      "description": "Created from the collection",
+      "priority": "high"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.collectionVariables.set('ticketId', pm.response.json().ticket.id);
+      pm.test('status is 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 1000

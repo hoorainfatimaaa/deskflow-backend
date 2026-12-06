@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/audit"
+method: GET
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{agentToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 403', () => pm.response.to.have.status(403));
+    language: text/javascript
+order: 2000

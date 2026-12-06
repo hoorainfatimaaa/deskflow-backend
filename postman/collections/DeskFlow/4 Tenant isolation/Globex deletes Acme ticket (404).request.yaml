@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/tickets/{{ticketId}}"
+method: DELETE
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{globexToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 404', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 3000

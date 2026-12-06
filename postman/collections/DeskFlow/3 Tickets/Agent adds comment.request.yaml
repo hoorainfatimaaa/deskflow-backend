@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/tickets/{{ticketId}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{agentToken}}
+body:
+  type: json
+  content: |-
+    {
+      "body": "Looking into it"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 10000

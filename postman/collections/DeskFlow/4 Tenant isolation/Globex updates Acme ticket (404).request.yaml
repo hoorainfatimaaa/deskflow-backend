@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/tickets/{{ticketId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{globexToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "hacked"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 404', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 2000

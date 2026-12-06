@@ -1,0 +1,10 @@
+$kind: collection
+description: Run the folders in order after `npm run seed`.
+variables:
+  baseUrl: http://localhost:3000
+  adminToken: ""
+  adminRefresh: ""
+  cust1Token: ""
+  agentToken: ""
+  ticketId: ""
+  globexToken: ""

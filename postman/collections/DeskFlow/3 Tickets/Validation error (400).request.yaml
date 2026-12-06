@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/tickets"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{cust1Token}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "x"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 400', () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 2000
