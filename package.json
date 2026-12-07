@@ -4,17 +4,21 @@
   "description": "",
   "main": "src/server.js",
   "scripts": {
-  "start": "node src/server.js",
-  "dev": "nodemon src/server.js",
-  "notify": "node src/consumers/notification-service.js",
-  "audit": "node src/consumers/audit-service.js",
-  "seed": "node scripts/seed.js",
-  "test:tenant": "node scripts/tenantTest.js",
-  "start:all": "node scripts/startAll.js",
-  "resend": "node scripts/resendEvent.js",
-  "postman": "node scripts/generatePostman.js"
-},
-"engines": { "node": ">=22" },
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "notify": "node src/consumers/notification-service.js",
+    "audit": "node src/consumers/audit-service.js",
+    "seed": "node scripts/seed.js",
+    "test:tenant": "node scripts/tenantTest.js",
+    "start:all": "node scripts/startAll.js",
+    "resend": "node scripts/resendEvent.js",
+    "postman": "node scripts/generatePostman.js",
+    "postman:contract": "node scripts/generateContractCollection.js",
+"newman": "newman run docs/DeskFlow.contract.postman_collection.json"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hoorainfatimaaa/deskflow-backend.git"
@@ -42,7 +46,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "newman": "6.2.3",
     "nodemon": "3.1.14"
   }
-  
 }
