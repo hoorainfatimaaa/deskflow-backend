@@ -14,7 +14,7 @@
     "resend": "node scripts/resendEvent.js",
     "postman": "node scripts/generatePostman.js",
     "postman:contract": "node scripts/generateContractCollection.js",
-"newman": "newman run docs/DeskFlow.contract.postman_collection.json"
+    "newman": "newman run docs/DeskFlow.contract.postman_collection.json"
   },
   "engines": {
     "node": ">=22"
